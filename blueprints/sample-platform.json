@@ -1,0 +1,42 @@
+{
+  "name": "5x5-test-platform",
+  "version": 1,
+  "description": "A tiny test blueprint for validating coordinates and placement order. Block identifiers are placeholders until the game's block catalogue is confirmed.",
+  "dimensions": {
+    "width": 5,
+    "height": 1,
+    "depth": 5
+  },
+  "origin": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+  },
+  "blocks": [
+    { "x": 0, "y": 0, "z": 0, "block": "PLACEHOLDER_SOLID" },
+    { "x": 1, "y": 0, "z": 0, "block": "PLACEHOLDER_SOLID" },
+    { "x": 2, "y": 0, "z": 0, "block": "PLACEHOLDER_SOLID" },
+    { "x": 3, "y": 0, "z": 0, "block": "PLACEHOLDER_SOLID" },
+    { "x": 4, "y": 0, "z": 0, "block": "PLACEHOLDER_SOLID" },
+    { "x": 0, "y": 0, "z": 1, "block": "PLACEHOLDER_SOLID" },
+    { "x": 1, "y": 0, "z": 1, "block": "PLACEHOLDER_SOLID" },
+    { "x": 2, "y": 0, "z": 1, "block": "PLACEHOLDER_SOLID" },
+    { "x": 3, "y": 0, "z": 1, "block": "PLACEHOLDER_SOLID" },
+    { "x": 4, "y": 0, "z": 1, "block": "PLACEHOLDER_SOLID" },
+    { "x": 0, "y": 0, "z": 2, "block": "PLACEHOLDER_SOLID" },
+    { "x": 1, "y": 0, "z": 2, "block": "PLACEHOLDER_SOLID" },
+    { "x": 2, "y": 0, "z": 2, "block": "PLACEHOLDER_SOLID" },
+    { "x": 3, "y": 0, "z": 2, "block": "PLACEHOLDER_SOLID" },
+    { "x": 4, "y": 0, "z": 2, "block": "PLACEHOLDER_SOLID" },
+    { "x": 0, "y": 0, "z": 3, "block": "PLACEHOLDER_SOLID" },
+    { "x": 1, "y": 0, "z": 3, "block": "PLACEHOLDER_SOLID" },
+    { "x": 2, "y": 0, "z": 3, "block": "PLACEHOLDER_SOLID" },
+    { "x": 3, "y": 0, "z": 3, "block": "PLACEHOLDER_SOLID" },
+    { "x": 4, "y": 0, "z": 3, "block": "PLACEHOLDER_SOLID" },
+    { "x": 0, "y": 0, "z": 4, "block": "PLACEHOLDER_SOLID" },
+    { "x": 1, "y": 0, "z": 4, "block": "PLACEHOLDER_SOLID" },
+    { "x": 2, "y": 0, "z": 4, "block": "PLACEHOLDER_SOLID" },
+    { "x": 3, "y": 0, "z": 4, "block": "PLACEHOLDER_SOLID" },
+    { "x": 4, "y": 0, "z": 4, "block": "PLACEHOLDER_SOLID" }
+  ]
+}
