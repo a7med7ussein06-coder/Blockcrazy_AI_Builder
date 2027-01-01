@@ -119,7 +119,7 @@ class GameAccessibilityService : AccessibilityService() {
     }
 
     private fun enqueue(command: GestureCommand): Boolean {
-        if (!gameIsForeground || !isEnabled) return false
+        if (!gameIsForeground || active !== this) return false
         val width = resources.displayMetrics.widthPixels
         val height = resources.displayMetrics.heightPixels
         val points = when (command) {
