@@ -59,24 +59,56 @@ class MainActivity : Activity() {
         status = TextView(this).apply { textSize = 16f; setPadding(0, 24, 0, 12) }
         root.addView(status)
         root.addView(Button(this).apply {
+            text = "Refresh game connection"
+            setOnClickListener { refreshConnection() }
+        })
+        root.addView(Button(this).apply {
+            text = "Emergency stop"
+            setOnClickListener {
+                GameAccessibilityService.stopAll()
+                details.text = "All queued touch commands have been cleared."
+            }
+        })
+        root.addView(Button(this).apply {
+            text = "Open Accessibility settings"
+            setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        })
+        root.addView(Button(this).apply {
             text = "Scan installed games"
             setOnClickListener { details.text = scanInstalledGames() }
         })
-        root.addView(Button(this).apply {
-            text = "Enable phone controller"
-            setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-        })
-        details = TextView(this).apply { textSize = 14f; setPadding(0, 24, 0, 16); text = blueprintSummary() }
+        details = TextView(this).apply { textSize = 13f; setPadding(0, 20, 0, 16) }
         val scroll = ScrollView(this).apply { addView(details) }
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(Button(this).apply { text = "Refresh blueprint status"; setOnClickListener { details.text = blueprintSummary() } })
+        root.addView(Button(this).apply {
+            text = "Refresh blueprint status"
+            setOnClickListener { details.text = blueprintSummary() }
+        })
         root.addView(TextView(this).apply {
-            text = "This diagnostic reads installed-app metadata and public APK contents only. Android normally blocks access to another app's private save data. No game files are modified and no taps are sent."
+            text = "The controller now observes the active game window and has a guarded, serialized touch-command queue. Actual block placement is not enabled until the game's controls and coordinate system are calibrated."
             textSize = 12f
             setPadding(0, 16, 0, 0)
         })
         setContentView(root)
-        refreshStatus()
+        refreshConnection()
+    }
+
+    private fun refreshConnection() {
+        val prefs = getSharedPreferences("game_bridge_state", MODE_PRIVATE)
+        val enabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+            ?.contains(packageName) == true
+        val connected = prefs.getBoolean("service_connected", false)
+        val foreground = prefs.getString("foreground_package", "not observed")
+        val isGame = foreground == GameAccessibilityService.TARGET_GAME_PACKAGE
+        status.text = buildString {
+            append("Accessibility permission: ${if (enabled) "enabled" else "disabled"}\n")
+            append("Controller service: ${if (connected) "connected" else "not connected"}\n")
+            append("Foreground app: $foreground\n")
+            append("Block Crazy active: ${if (isGame) "yes" else "not detected"}")
+        }
+        val window = prefs.getString("foreground_window", "").orEmpty()
+        val tree = prefs.getString("visible_ui", "No game window has been observed yet.").orEmpty()
+        details.text = "Latest window: $window\n\nVisible UI snapshot:\n$tree\n\n" + blueprintSummary()
     }
 
     private fun scanInstalledGames(): String {
@@ -93,13 +125,9 @@ class MainActivity : Activity() {
         }.sortedByDescending { it.third }
 
         if (candidates.isEmpty()) return "No installed games or apps with Block/Crazy in their names were found."
-
-        val report = StringBuilder("Installed game scan\n")
-        report.append("Apps visible to Android: ${apps.size}\n")
-        report.append("Game / likely matches: ${candidates.size}\n\n")
+        val report = StringBuilder("Installed game scan\nApps visible to Android: ${apps.size}\nGame / likely matches: ${candidates.size}\n\n")
         candidates.take(15).forEachIndexed { index, (app, label, isGame) ->
-            report.append("${index + 1}. ${label}\n")
-            report.append("Package: ${app.packageName}\n")
+            report.append("${index + 1}. $label\nPackage: ${app.packageName}\n")
             report.append("Game category: ${if (isGame) "yes" else "not declared"}\n")
             try {
                 val info = pm.getPackageInfo(app.packageName, 0)
@@ -109,11 +137,11 @@ class MainActivity : Activity() {
             val matches = inspectApk(app.sourceDir)
             if (matches.isNotEmpty()) {
                 report.append("Relevant APK entries:\n")
-                matches.forEach { report.append(" • ${it}\n") }
+                matches.forEach { report.append(" • $it\n") }
             }
             report.append("\n")
         }
-        report.append("Important: APK contents are application resources, not the saved world. Private game data is isolated by Android and is not accessed by this scan.")
+        report.append("APK resource names do not prove that a game API or world-file interface exists.")
         return report.toString()
     }
 
@@ -136,13 +164,11 @@ class MainActivity : Activity() {
     private fun blueprintSummary(): String {
         val b = blueprint ?: return "No blueprint imported. Share a JSON blueprint to this app from Android."
         val d = b.getJSONObject("dimensions")
-        return "Imported: " + b.optString("name") + "\nSize: " + d.getInt("width") + " x " + d.getInt("height") + " x " + d.getInt("depth") + "\nBlocks: " + b.getJSONArray("blocks").length() + "\n\nValidated locally. Execution remains disabled until game-specific calibration."
+        return "Imported: ${b.optString("name")}\nSize: ${d.getInt("width")} x ${d.getInt("height")} x ${d.getInt("depth")}\nBlocks: ${b.getJSONArray("blocks").length()}\n\nValidated locally; game-specific placement calibration is still required."
     }
 
-    private fun refreshStatus() {
-        val enabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
-        status.text = if (enabled?.contains(packageName) == true) "Controller: accessibility enabled" else "Controller: not enabled"
+    override fun onResume() {
+        super.onResume()
+        if (::status.isInitialized) refreshConnection()
     }
-
-    override fun onResume() { super.onResume(); if (::status.isInitialized) refreshStatus() }
 }
