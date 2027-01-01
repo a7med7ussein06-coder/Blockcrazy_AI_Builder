@@ -13,7 +13,7 @@ android {
         jvmTarget = "17"
     }
     defaultConfig {
-        applicationId = "com.blockcrazy.aibuilder"
+        applicationId = "com.blockcrazy.aibuilder.next"
         minSdk = 26
         targetSdk = 28
         versionCode = 1
